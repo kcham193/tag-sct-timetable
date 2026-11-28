@@ -1,0 +1,44 @@
+# =============================================================================
+#  Quarto website settings
+#  Church name, class name and meeting time for the PAGES are in js/config.js.
+# =============================================================================
+project:
+  type: website
+  output-dir: _site          # the finished website is built into this folder
+  render:                    # the pages of the site
+    - index.qmd
+    - admin.qmd
+    - reset-password.qmd
+  resources:                 # extra files copied into the site as they are
+    - "js/*.js"
+  preview:
+    port: 4200               # `quarto preview` opens http://localhost:4200/
+    browser: true
+
+website:
+  title: "TAG SCT Timetable"   # short name shown in the top menu bar and browser tab
+  # The public address of the site. If you rename the GitHub repository or
+  # move it to another account, change this (and the Supabase URL settings).
+  site-url: "https://kcham193.github.io/tag-sct-timetable/"
+  description: "Sunday timetable for the University Students Class"
+  search: false
+  navbar:
+    background: primary
+    left:
+      - href: index.qmd
+        text: Timetable
+        icon: calendar-week
+      - href: admin.qmd
+        text: Admin
+        icon: pencil-square
+
+format:
+  html:
+    theme:
+      - cosmo                # a clean Bootstrap theme
+      - css/theme.scss       # our colours
+    css: css/styles.css      # our layout (cards on phones, etc.)
+    page-layout: full
+    toc: false
+    anchor-sections: false
+    lang: en

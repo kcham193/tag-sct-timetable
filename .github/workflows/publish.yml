@@ -1,0 +1,58 @@
+# =============================================================================
+#  Builds the Quarto website and publishes it to GitHub Pages
+#  every time something is pushed to the "main" branch.
+#  (You can also run it by hand: GitHub -> Actions -> "Publish website" -> Run workflow.)
+#
+#  One-time setting: GitHub repo -> Settings -> Pages -> Source: "GitHub Actions".
+# =============================================================================
+name: Publish website
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Permissions GitHub Pages needs
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# If two pushes happen quickly, finish one publish before starting the next.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get the files from the repository
+        uses: actions/checkout@v7
+
+      - name: Install Quarto
+        uses: quarto-dev/quarto-actions/setup@v2
+        with:
+          version: 1.10.18
+
+      - name: Build the website (quarto render)
+        uses: quarto-dev/quarto-actions/render@v2
+
+      - name: Prepare GitHub Pages
+        uses: actions/configure-pages@v6
+
+      - name: Upload the built website
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

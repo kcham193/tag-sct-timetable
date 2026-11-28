@@ -1,0 +1,19 @@
+# Built website (GitHub Actions builds it fresh on every push)
+/_site/
+/.quarto/
+/_freeze/
+
+# Secrets - never commit these (the anon key in js/config.js is fine; it is public)
+.env
+.env.*
+*.key
+
+# Editor / operating system clutter
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+
+**/*.quarto_ipynb

@@ -1,0 +1,84 @@
+---
+pagetitle: "Timetable"
+---
+
+<!--
+  PUBLIC TIMETABLE PAGE
+  The page layout is written in HTML below. Everything that needs data
+  (the cards, the table, the filters, the exports) is filled in by js/index.js.
+  The church name, class name and meeting time come from js/config.js.
+-->
+
+```{=html}
+<div class="tt-page">
+
+  <div id="auth-bar" class="auth-bar"></div>
+
+  <header class="tt-hero">
+    <p class="tt-church" data-config="churchName"></p>
+    <h1 class="tt-class" data-config="className"></h1>
+    <p class="tt-time"><i class="bi bi-clock"></i> <span data-config="meetingTime"></span></p>
+  </header>
+
+  <noscript>
+    <div class="alert alert-warning">Please turn on JavaScript to see the timetable.</div>
+  </noscript>
+
+  <div id="page-message"></div>
+
+  <!-- "This Sunday" and "Next Sunday" cards -->
+  <section id="highlight" class="grid tt-grid mb-4" aria-label="Coming up"></section>
+
+  <!-- Filters -->
+  <section class="tt-controls" aria-label="Filter the timetable">
+    <div class="btn-group tt-when" role="group" aria-label="Which sessions to show">
+      <input type="radio" class="btn-check" name="when" id="when-upcoming" value="upcoming" checked>
+      <label class="btn btn-outline-primary" for="when-upcoming">Upcoming</label>
+      <input type="radio" class="btn-check" name="when" id="when-past" value="past">
+      <label class="btn btn-outline-primary" for="when-past">Past</label>
+      <input type="radio" class="btn-check" name="when" id="when-all" value="all">
+      <label class="btn btn-outline-primary" for="when-all">All</label>
+    </div>
+    <select id="filter-month" class="form-select tt-month" aria-label="Filter by month">
+      <option value="">All months</option>
+    </select>
+    <input id="filter-search" type="search" class="form-control tt-search"
+           placeholder="Search speaker, theme, scripture…" aria-label="Search">
+  </section>
+
+  <!-- Count + export buttons -->
+  <div class="tt-toolbar">
+    <span id="result-count" class="text-body-secondary small"></span>
+    <div class="btn-group" role="group" aria-label="Export the sessions shown">
+      <button type="button" class="btn btn-sm btn-outline-secondary" data-export="pdf">
+        <i class="bi bi-file-earmark-pdf"></i> PDF</button>
+      <button type="button" class="btn btn-sm btn-outline-secondary" data-export="xlsx">
+        <i class="bi bi-file-earmark-spreadsheet"></i> Excel</button>
+      <button type="button" class="btn btn-sm btn-outline-secondary" data-export="csv">
+        <i class="bi bi-filetype-csv"></i> CSV</button>
+    </div>
+  </div>
+
+  <!-- The timetable (turns into cards on small screens, see css/styles.css) -->
+  <div class="table-responsive">
+    <table class="table table-hover align-middle tt-table">
+      <thead>
+        <tr>
+          <th scope="col">Date</th>
+          <th scope="col">Speaker</th>
+          <th scope="col">Theme</th>
+          <th scope="col">Scripture</th>
+          <th scope="col">Moderator</th>
+          <th scope="col">Status</th>
+        </tr>
+      </thead>
+      <tbody id="sessions-body">
+        <tr class="tt-placeholder"><td colspan="6">Loading the timetable…</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>
+
+<script type="module" src="js/index.js"></script>
+```

@@ -1,0 +1,288 @@
+---
+pagetitle: "Admin"
+---
+
+<!--
+  ADMIN PAGE  (for leaders who edit the timetable)
+  Shows one of four views, chosen by js/admin.js:
+    view-loading     while we check whether someone is logged in
+    view-login       the login form
+    view-not-editor  logged in, but the email is not on the editors list
+    view-editor      the editing tools (Timetable / Generate Sundays / History)
+-->
+
+```{=html}
+<div class="tt-page">
+
+  <div id="auth-bar" class="auth-bar"></div>
+
+  <h1 class="h3 mb-3"><i class="bi bi-pencil-square"></i> Timetable admin</h1>
+
+  <noscript>
+    <div class="alert alert-warning">Please turn on JavaScript to use the admin page.</div>
+  </noscript>
+
+  <!-- Messages appear here (fixed at the bottom of the screen so you always see them) -->
+  <div id="admin-message" class="tt-toast-area" aria-live="polite"></div>
+
+  <!-- ===================================================== LOADING -->
+  <section id="view-loading" class="text-body-secondary py-4">
+    <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span> Checking your login…
+  </section>
+
+  <!-- ===================================================== LOGIN -->
+  <section id="view-login" hidden>
+    <div class="card tt-narrow">
+      <div class="card-body">
+        <h2 class="h5 card-title">Leaders' login</h2>
+        <div id="login-message"></div>
+        <form id="login-form" novalidate>
+          <div class="mb-3">
+            <label for="login-email" class="form-label">Email</label>
+            <input type="email" id="login-email" class="form-control" autocomplete="username" required>
+          </div>
+          <div class="mb-3">
+            <label for="login-password" class="form-label">Password</label>
+            <input type="password" id="login-password" class="form-control" autocomplete="current-password" required>
+          </div>
+          <button type="submit" class="btn btn-primary w-100" id="login-button">Log in</button>
+        </form>
+        <div class="mt-3 d-flex justify-content-between flex-wrap gap-2 small">
+          <a href="reset-password.html">Forgot password?</a>
+          <a href="index.html">View the timetable</a>
+        </div>
+        <p class="small text-body-secondary mt-3 mb-0">
+          There is no public sign-up. Accounts are created by the class administrators.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================== NOT AN EDITOR -->
+  <section id="view-not-editor" hidden>
+    <div class="alert alert-warning">
+      <h2 class="h5"><i class="bi bi-eye"></i> You can view, but not edit</h2>
+      <p>You are logged in as <strong id="not-editor-email"></strong>, but this email address is not on
+         the editors list. You can still <a href="index.html">view and export the timetable</a>.</p>
+      <p class="mb-0">If you should be able to edit, ask a class administrator to add your email
+         to the <code>editors</code> table in Supabase, then reload this page.</p>
+    </div>
+  </section>
+
+  <!-- ===================================================== EDITOR TOOLS -->
+  <section id="view-editor" hidden>
+    <ul class="nav nav-tabs" role="tablist">
+      <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="tab-btn-timetable" data-bs-toggle="tab" data-bs-target="#tab-timetable"
+                type="button" role="tab" aria-controls="tab-timetable" aria-selected="true">
+          <i class="bi bi-calendar-week"></i> Timetable</button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="tab-btn-generate" data-bs-toggle="tab" data-bs-target="#tab-generate"
+                type="button" role="tab" aria-controls="tab-generate" aria-selected="false">
+          <i class="bi bi-calendar-plus"></i> Generate Sundays</button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="tab-btn-history" data-bs-toggle="tab" data-bs-target="#tab-history"
+                type="button" role="tab" aria-controls="tab-history" aria-selected="false">
+          <i class="bi bi-clock-history"></i> History</button>
+      </li>
+    </ul>
+
+    <div class="tab-content pt-3">
+
+      <!-- ---------- TAB 1: TIMETABLE ---------- -->
+      <div class="tab-pane fade show active" id="tab-timetable" role="tabpanel" aria-labelledby="tab-btn-timetable">
+        <div class="tt-controls">
+          <button type="button" class="btn btn-primary" id="add-session"><i class="bi bi-plus-lg"></i> Add session</button>
+          <div class="btn-group tt-when" role="group" aria-label="Which sessions to show">
+            <input type="radio" class="btn-check" name="admin-when" id="admin-when-upcoming" value="upcoming" checked>
+            <label class="btn btn-outline-primary" for="admin-when-upcoming">Upcoming</label>
+            <input type="radio" class="btn-check" name="admin-when" id="admin-when-past" value="past">
+            <label class="btn btn-outline-primary" for="admin-when-past">Past</label>
+            <input type="radio" class="btn-check" name="admin-when" id="admin-when-all" value="all">
+            <label class="btn btn-outline-primary" for="admin-when-all">All</label>
+          </div>
+          <input id="admin-search" type="search" class="form-control tt-search" placeholder="Search…" aria-label="Search">
+          <button type="button" class="btn btn-outline-secondary" id="refresh" title="Reload from the database">
+            <i class="bi bi-arrow-clockwise"></i><span class="visually-hidden">Refresh</span></button>
+        </div>
+        <p class="small text-body-secondary mb-2">
+          <span id="admin-count"></span> · Change the status straight from the list, or tap a session to edit everything.
+        </p>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle tt-table tt-admin-table">
+            <thead>
+              <tr>
+                <th scope="col">Date</th>
+                <th scope="col">Speaker</th>
+                <th scope="col">Theme</th>
+                <th scope="col">Scripture</th>
+                <th scope="col">Moderator</th>
+                <th scope="col">Status</th>
+                <th scope="col"><span class="visually-hidden">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody id="admin-body">
+              <tr class="tt-placeholder"><td colspan="7">Loading…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ---------- TAB 2: GENERATE SUNDAYS ---------- -->
+      <div class="tab-pane fade" id="tab-generate" role="tabpanel" aria-labelledby="tab-btn-generate">
+        <div class="card tt-narrow">
+          <div class="card-body">
+            <h2 class="h5 card-title">Add the missing Sundays</h2>
+            <p class="small text-body-secondary">
+              Choose a date range. Every Sunday in that range that is not in the timetable yet will be
+              added as an empty "Pending" session. Sundays that already exist are left exactly as they are.
+            </p>
+            <form id="generate-form" class="grid tt-grid" novalidate>
+              <div class="g-col-6">
+                <label for="gen-from" class="form-label">From</label>
+                <input type="date" id="gen-from" class="form-control" required>
+              </div>
+              <div class="g-col-6">
+                <label for="gen-to" class="form-label">To</label>
+                <input type="date" id="gen-to" class="form-control" required>
+              </div>
+              <div class="g-col-12">
+                <div id="gen-preview" class="form-text"></div>
+              </div>
+              <div class="g-col-12">
+                <button type="submit" class="btn btn-primary" id="gen-button" disabled>Add Sundays</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- ---------- TAB 3: HISTORY ---------- -->
+      <div class="tab-pane fade" id="tab-history" role="tabpanel" aria-labelledby="tab-btn-history">
+        <div class="card mb-3">
+          <div class="card-body">
+            <h2 class="h6 card-title"><i class="bi bi-skip-backward"></i> Export the timetable as it was at an earlier time</h2>
+            <form id="asof-form" class="d-flex flex-wrap align-items-end gap-2" novalidate>
+              <div>
+                <label for="asof-when" class="form-label small mb-1">Date and time</label>
+                <input type="datetime-local" id="asof-when" class="form-control" required>
+              </div>
+              <div class="btn-group" role="group" aria-label="Export format">
+                <button type="button" class="btn btn-outline-secondary" data-asof="pdf"><i class="bi bi-file-earmark-pdf"></i> PDF</button>
+                <button type="button" class="btn btn-outline-secondary" data-asof="xlsx"><i class="bi bi-file-earmark-spreadsheet"></i> Excel</button>
+                <button type="button" class="btn btn-outline-secondary" data-asof="csv"><i class="bi bi-filetype-csv"></i> CSV</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h2 class="h6 mb-0">Recent changes</h2>
+          <button type="button" class="btn btn-sm btn-outline-secondary" id="history-refresh">
+            <i class="bi bi-arrow-clockwise"></i> Refresh</button>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-sm align-middle tt-table tt-history-table">
+            <thead>
+              <tr>
+                <th scope="col">When</th>
+                <th scope="col">Who</th>
+                <th scope="col">Session</th>
+                <th scope="col">What changed</th>
+              </tr>
+            </thead>
+            <tbody id="history-body">
+              <tr class="tt-placeholder"><td colspan="4">Loading…</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <button type="button" class="btn btn-outline-secondary btn-sm" id="history-more" hidden>Show older changes</button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ===================================================== ADD / EDIT FORM (pop-up) -->
+  <div class="modal fade" id="session-modal" tabindex="-1" aria-labelledby="session-modal-title" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable modal-fullscreen-sm-down">
+      <form class="modal-content" id="session-form" novalidate>
+        <div class="modal-header">
+          <h2 class="modal-title h5" id="session-modal-title">Edit session</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div id="modal-message"></div>
+          <div class="grid tt-grid">
+            <div class="g-col-12 g-col-sm-6">
+              <label for="f-date" class="form-label">Date <span class="text-danger">*</span></label>
+              <input type="date" id="f-date" class="form-control" required>
+              <div id="f-date-hint" class="form-text"></div>
+            </div>
+            <div class="g-col-6 g-col-sm-3">
+              <label for="f-start" class="form-label">Starts</label>
+              <input type="time" id="f-start" class="form-control">
+            </div>
+            <div class="g-col-6 g-col-sm-3">
+              <label for="f-end" class="form-label">Ends</label>
+              <input type="time" id="f-end" class="form-control">
+            </div>
+            <div class="g-col-12 g-col-sm-6">
+              <label for="f-speaker" class="form-label">Speaker / preacher</label>
+              <input type="text" id="f-speaker" class="form-control" maxlength="200">
+            </div>
+            <div class="g-col-12 g-col-sm-6">
+              <label for="f-moderator" class="form-label">Moderator</label>
+              <input type="text" id="f-moderator" class="form-control" maxlength="200">
+            </div>
+            <div class="g-col-12">
+              <label for="f-theme" class="form-label">Theme</label>
+              <input type="text" id="f-theme" class="form-control" maxlength="300">
+            </div>
+            <div class="g-col-12 g-col-sm-6">
+              <label for="f-scripture" class="form-label">Scripture</label>
+              <input type="text" id="f-scripture" class="form-control" maxlength="200" placeholder="e.g. 1 Timothy 4:12">
+            </div>
+            <div class="g-col-12 g-col-sm-6">
+              <label for="f-status" class="form-label">Status</label>
+              <select id="f-status" class="form-select"></select>
+            </div>
+            <div class="g-col-12">
+              <label for="f-notes" class="form-label">Notes <span class="text-body-secondary small">(only shown to editors)</span></label>
+              <textarea id="f-notes" class="form-control" rows="3" maxlength="2000"></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="session-save">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================== DELETE CONFIRMATION (pop-up) -->
+  <div class="modal fade" id="delete-modal" tabindex="-1" aria-labelledby="delete-modal-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title h5" id="delete-modal-title">Delete this session?</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <p>The session on <strong id="delete-date"></strong> will be removed from the timetable.</p>
+          <p class="small text-body-secondary mb-0">A copy stays in the History tab, so nothing is lost for good.</p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn btn-danger" id="delete-confirm">Yes, delete it</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script type="module" src="js/admin.js"></script>
+```

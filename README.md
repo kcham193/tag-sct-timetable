@@ -46,7 +46,9 @@ repository <https://github.com/kcham193/tag-sct-timetable>.
 1. In the left menu click **SQL Editor** → **New query**.
 2. Open the file [`supabase/schema.sql`](supabase/schema.sql) from this repository, copy **everything**,
    and paste it into the editor.
-3. Click **Run**. You should see *"Success. No rows returned"*.
+3. Click **Run**. If Supabase warns about a *"destructive operation"*, click **Run this query**: the
+   file only removes old copies of its own rules before re-creating them.
+   You should then see *"Success. No rows returned"*.
 4. Check it worked: left menu → **Table Editor** → `sessions`. You should see 58 Sundays, from
    22 Nov 2026 (Mafyisi, *Spiritual Leadership in Campus*, Done) to 26 Dec 2027.
 
@@ -212,8 +214,9 @@ and the Site URL / Redirect URLs in Supabase (Step 4) to the new address.
    quarto preview
    ```
 
-   Your browser opens <http://localhost:4200/>. The page reloads automatically when you save a file.
-   Stop it with `Ctrl + C`.
+   Your browser opens <http://localhost:4200/>. The page reloads automatically when you save a
+   page (a `.qmd` file). **After changing anything in `js/`** (for example `js/config.js`), stop the
+   preview with `Ctrl + C`, run `quarto render`, then run `quarto preview` again.
 
 4. To build the finished website into the `_site` folder (this is what GitHub does) run:
 

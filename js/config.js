@@ -20,8 +20,8 @@ export const CONFIG = {
   //
   // NEVER put the "service_role" key or a "secret" key (sb_secret_...) here.
   // Those keys skip all security rules and must never be on a website.
-  supabaseUrl: "https://YOUR-PROJECT-REF.supabase.co",
-  supabaseAnonKey: "YOUR-ANON-OR-PUBLISHABLE-KEY",
+  supabaseUrl: "https://tyaiveozjroatvepgtwo.supabase.co",
+  supabaseAnonKey: "sb_publishable_lYRBAO5jKdV4sSi71clubQ_1geHFgDB",
 
   // ---------------------------------------------------------------------------
   // 2. NAMES AND TIMES SHOWN ON THE PAGES AND IN THE EXPORTS

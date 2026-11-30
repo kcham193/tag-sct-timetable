@@ -179,7 +179,7 @@ export function statusClass(status) {
   return {
     Pending: "text-bg-warning",
     Confirmed: "text-bg-primary",
-    Done: "text-bg-success",
+    Done: "text-bg-secondary",
     Cancelled: "text-bg-danger",
   }[status] || "text-bg-secondary";
 }

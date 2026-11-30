@@ -194,6 +194,7 @@ To remove: `delete from public.editors where email = 'old@example.com';`
 The short title in the menu bar ("TAG SCT Timetable") is `title:` in `_quarto.yml`.
 
 **Change the colours:** edit `$primary` in `css/theme.scss` (any colour code, e.g. `#6a1b9a`).
+The PDF export's heading row and stripes follow the same colour automatically.
 
 **Show the timetable to logged-in users only:** in `supabase/schema.sql`, find the block
 `WHO CAN SEE THE TIMETABLE?`, change `to anon, authenticated` into `to authenticated`, then run the

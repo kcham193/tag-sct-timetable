@@ -65,7 +65,7 @@
   text-transform: uppercase;
   letter-spacing: 0.08em;
   font-weight: 600;
-  color: var(--bs-primary);
+  color: var(--tt-primary-dark);
   margin-bottom: 0.25rem;
 }
 .tt-hero .tt-class {
@@ -91,7 +91,7 @@
   font-size: 0.8rem;
   font-weight: 700;
   letter-spacing: 0.06em;
-  color: var(--bs-primary);
+  color: var(--tt-primary-dark);
 }
 .tt-next-date {
   color: var(--bs-secondary-color);
@@ -169,7 +169,7 @@
 }
 .tt-status-pending   { border-left-color: var(--bs-warning); }
 .tt-status-confirmed { border-left-color: var(--bs-primary); }
-.tt-status-done      { border-left-color: var(--bs-success); }
+.tt-status-done      { border-left-color: var(--bs-secondary); }
 .tt-status-cancelled { border-left-color: var(--bs-danger); }
 
 /* History tab */

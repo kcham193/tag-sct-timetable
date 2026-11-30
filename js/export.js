@@ -33,6 +33,38 @@ function tableTitle() {
 }
 
 // ---------------------------------------------------------------------------
+// PDF colours. The main colour is read from the website theme (css/theme.scss),
+// so changing $primary there also changes the PDF.
+// ---------------------------------------------------------------------------
+const FALLBACK_COLOUR = "#5cd65c"; // only used if the page's theme can't be read
+
+/** "#5cd65c" -> [92, 214, 92] (returns null if the text isn't a colour code) */
+function hexToRgb(hex) {
+  const m = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec((hex || "").trim());
+  if (!m) return null;
+  const h = m[1].length === 3 ? [...m[1]].map((c) => c + c).join("") : m[1];
+  return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16));
+}
+
+function themeColour() {
+  const fromPage = typeof document !== "undefined"
+    ? getComputedStyle(document.documentElement).getPropertyValue("--bs-primary")
+    : "";
+  return hexToRgb(fromPage) || hexToRgb(FALLBACK_COLOUR);
+}
+
+/** Dark text on light colours, white text on dark colours - whichever is easier to read. */
+function readableTextOn([r, g, b]) {
+  const brightness = (r * 299 + g * 587 + b * 114) / 1000;
+  return brightness > 150 ? [33, 37, 41] : [255, 255, 255];
+}
+
+/** A very light tint of a colour (for the striped rows). */
+function tint(rgb, amount = 0.88) {
+  return rgb.map((c) => Math.round(c + (255 - c) * amount));
+}
+
+// ---------------------------------------------------------------------------
 // Building each kind of file. (Kept separate from downloading so they can be
 // tested on their own.)
 // ---------------------------------------------------------------------------
@@ -45,6 +77,8 @@ export function buildPdf(rows, { subtitle = "", includeNotes = false } = {}, gen
   const pageWidth = doc.internal.pageSize.getWidth();
   const pageHeight = doc.internal.pageSize.getHeight();
   const margin = 36;
+  const colour = themeColour();               // the site's main colour, e.g. #5cd65c
+  const borderColour = [110, 110, 110];       // grey lines around every cell
 
   // Heading at the top of the first page
   doc.setFont("helvetica", "bold");
@@ -56,17 +90,30 @@ export function buildPdf(rows, { subtitle = "", includeNotes = false } = {}, gen
   doc.setFontSize(10);
   doc.setTextColor(90);
   doc.text([CONFIG.meetingTime, subtitle].filter(Boolean).join("  ·  "), margin, 80);
+  // A line in the main colour under the heading
+  doc.setDrawColor(...colour);
+  doc.setLineWidth(2);
+  doc.line(margin, 88, pageWidth - margin, 88);
 
-  // The table itself (continues onto more pages automatically)
+  // The table itself, with borders around every cell ("grid").
+  // It continues onto more pages automatically, repeating the heading row.
   window.autoTable(doc, {
-    startY: 92,
+    startY: 98,
+    theme: "grid",
     head: [columns.map(([heading]) => heading)],
     body: rows.map((s) => columns.map(([, value]) => value(s))),
     margin: { left: margin, right: margin, bottom: 44 },
-    styles: { font: "helvetica", fontSize: 9, cellPadding: 4, valign: "top", overflow: "linebreak" },
-    headStyles: { fillColor: [31, 78, 121], textColor: 255, fontStyle: "bold" },
-    alternateRowStyles: { fillColor: [244, 247, 251] },
-    columnStyles: { 0: { cellWidth: 84 }, 1: { cellWidth: 86 }, 6: { cellWidth: 62 } },
+    styles: {
+      font: "helvetica", fontSize: 9, cellPadding: 5, valign: "middle", overflow: "linebreak",
+      textColor: [33, 37, 41], lineColor: borderColour, lineWidth: 0.5,
+    },
+    headStyles: {
+      fillColor: colour, textColor: readableTextOn(colour), fontStyle: "bold",
+      lineColor: borderColour, lineWidth: 0.5,
+    },
+    bodyStyles: { fillColor: [255, 255, 255] },
+    alternateRowStyles: { fillColor: tint(colour) },
+    columnStyles: { 0: { cellWidth: 84, fontStyle: "bold" }, 1: { cellWidth: 86 }, 6: { cellWidth: 62 } },
   });
 
   // Footer on every page: "Generated on ..." and "Page X of Y"

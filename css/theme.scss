@@ -1,9 +1,26 @@
 /*-- scss:defaults --*/
-// Colours for the whole site. Change $primary to change the main colour
-// (menu bar, buttons, highlighted card). Any CSS colour works, e.g. #6a1b9a.
-$primary: #1f4e79;
+// The site's main colour: menu bar, buttons, highlighted cards, and the heading
+// row of the PDF export (the PDF reads it from here automatically).
+// Any CSS colour works, e.g. #6a1b9a.
+$primary: #5cd65c;
+
+// A darker shade of the main colour, used for TEXT on white backgrounds
+// (links, labels) so it stays easy to read. It follows $primary automatically.
+$primary-dark: shade-color($primary, 45%);
+$link-color: $primary-dark;
+
 $border-radius: 0.5rem;
 $border-radius-lg: 0.75rem;
 
 /*-- scss:rules --*/
-// (Layout rules are in css/styles.css.)
+// Make the darker shade available to css/styles.css as var(--tt-primary-dark).
+:root {
+  --tt-primary-dark: #{$primary-dark};
+}
+
+// Outline buttons (Upcoming / Past / All, Edit): darker text so it is readable
+// on white. When selected, they fill with the main colour.
+.btn-outline-primary {
+  --bs-btn-color: #{$primary-dark};
+  --bs-btn-border-color: #{$primary};
+}

@@ -35,9 +35,14 @@ website:
 format:
   html:
     theme:
-      - cosmo                # a clean Bootstrap theme
-      - css/theme.scss       # our colours
+      - default              # plain, modern Bootstrap 5
+      - css/theme.scss       # our colours, font and rounded corners
     css: css/styles.css      # our layout (cards on phones, etc.)
+    include-in-header:       # the "Inter" font (the site still works if it cannot load)
+      text: |
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
     page-layout: full
     toc: false
     anchor-sections: false

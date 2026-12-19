@@ -7,6 +7,7 @@
 .tt-page {
   max-width: 1150px;
   margin: 0 auto;
+  padding-top: 0.25rem;
   padding-bottom: 5rem; /* room for the message area at the bottom */
 }
 .tt-narrow {
@@ -20,22 +21,17 @@
   grid-template-rows: none;
 }
 
+/* Quarto leaves an empty title area at the top of each page; remove its gap. */
+#title-block-header {
+  margin-bottom: 0;
+}
+
 /* Quarto draws a line under every h2; not wanted in our cards and pop-ups. */
 .tt-page h2,
 .modal h2 {
   border-bottom: 0;
   padding-bottom: 0;
   margin-top: 0;
-}
-
-/* Admin tabs: stay on one line and scroll sideways on narrow phones. */
-.tt-page .nav-tabs {
-  flex-wrap: nowrap;
-  overflow-x: auto;
-  overflow-y: hidden;
-}
-.tt-page .nav-tabs .nav-link {
-  white-space: nowrap;
 }
 
 /* ----- "Signed in as ..." line ------------------------------------------------ */
@@ -47,7 +43,7 @@
   gap: 0.5rem;
   min-height: 2rem;
   font-size: 0.875rem;
-  margin-bottom: 0.5rem;
+  margin-bottom: 0.75rem;
 }
 .auth-bar .auth-email {
   max-width: 16rem;
@@ -56,103 +52,294 @@
   text-decoration: none;
 }
 
-/* ----- Page header ------------------------------------------------------------ */
+/* ----- Banner at the top of the home page --------------------------------------- */
 .tt-hero {
-  text-align: center;
-  margin: 0.5rem 0 1.5rem;
+  position: relative;
+  overflow: hidden;
+  color: #fff;
+  background:
+    radial-gradient(circle at 85% -20%, rgba(255, 255, 255, 0.18) 0, rgba(255, 255, 255, 0) 45%),
+    linear-gradient(135deg, var(--tt-primary-darker) 0%, var(--tt-primary-dark) 100%);
+  border-radius: var(--bs-border-radius-xl);
+  padding: 2rem 2.25rem;
+  margin-bottom: 1.25rem;
+  box-shadow: 0 10px 30px -12px rgba(20, 60, 25, 0.45);
 }
 .tt-hero .tt-church {
   text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.12em;
+  font-size: 0.8rem;
+  font-weight: 600;
+  opacity: 0.85;
+  margin-bottom: 0.35rem;
+}
+.tt-hero .tt-class {
+  color: #fff;
+  font-size: clamp(1.7rem, 4.5vw, 2.6rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin: 0 0 0.85rem;
+}
+.tt-hero .tt-time {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0.35rem 0.9rem;
+  border-radius: 50rem;
+  background: rgba(255, 255, 255, 0.16);
+  font-weight: 500;
+  font-size: 0.95rem;
+}
+.tt-hero-icon {
+  position: absolute;
+  right: 1.5rem;
+  top: 50%;
+  transform: translateY(-50%) rotate(-10deg);
+  font-size: 7.5rem;
+  line-height: 1;
+  opacity: 0.14;
+  pointer-events: none;
+}
+
+/* Heading of the admin page */
+.tt-page-head {
+  margin-bottom: 1.25rem;
+}
+.tt-page-head h1 {
+  margin-top: 0;
+}
+.tt-eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 0.75rem;
   font-weight: 600;
   color: var(--tt-primary-dark);
   margin-bottom: 0.25rem;
 }
-.tt-hero .tt-class {
-  font-size: clamp(1.6rem, 5vw, 2.4rem);
-  font-weight: 700;
-  margin: 0 0 0.25rem;
-}
-.tt-hero .tt-time {
-  color: var(--bs-secondary-color);
-  margin: 0;
-}
 
-/* ----- "This Sunday / Next Sunday" cards --------------------------------------- */
-.tt-next {
-  border-left: 0.35rem solid var(--bs-border-color);
-}
-.tt-next-first {
-  border-left-color: var(--bs-primary);
-  background: rgba(var(--bs-primary-rgb), 0.05);
-}
-.tt-next-label {
-  text-transform: uppercase;
-  font-size: 0.8rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
+/* A round icon above the login and reset forms */
+.tt-icon-circle {
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 1.35rem;
   color: var(--tt-primary-dark);
-}
-.tt-next-date {
-  color: var(--bs-secondary-color);
-  margin: 0.15rem 0 0.5rem;
-}
-.tt-next-speaker {
-  font-size: 1.25rem;
-  font-weight: 600;
-}
-.tt-next-theme {
-  font-size: 1.05rem;
-  font-style: italic;
-  margin-bottom: 0.35rem;
+  background: var(--bs-primary-bg-subtle);
 }
 
-/* ----- Filters and toolbar ------------------------------------------------------ */
-.tt-controls {
+/* ----- White cards with a soft shadow --------------------------------------------- */
+.tt-panel {
+  border-radius: var(--bs-border-radius-lg);
+  box-shadow: 0 1px 2px rgba(16, 40, 24, 0.04), 0 6px 20px -8px rgba(16, 40, 24, 0.12);
+  margin-bottom: 1rem;
+}
+
+/* ----- Filters ---------------------------------------------------------------------- */
+.tt-filters {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: 0.75rem;
   align-items: center;
-  margin-bottom: 0.75rem;
 }
-.tt-controls .tt-month {
+.tt-filters .tt-month {
   width: auto;
   min-width: 11rem;
 }
-.tt-controls .tt-search {
-  flex: 1 1 14rem;
+.tt-filters .tt-search {
+  flex: 1 1 15rem;
   width: auto;
 }
-.tt-toolbar {
+.tt-search .input-group-text {
+  background: #fff;
+  color: var(--bs-secondary-color);
+  border-right: 0;
+}
+.tt-search .form-control {
+  border-left: 0;
+  padding-left: 0.35rem;
+}
+
+/* All / Future / Past switch (a "segmented control") */
+.tt-segment {
+  display: inline-flex;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: 50rem;
+  background: #e8eeea;
+}
+.tt-segment .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  border: 0;
+  border-radius: 50rem;
+  padding: 0.4rem 1rem;
+  font-weight: 600;
+  color: #4a5750;
+}
+.tt-segment .btn:hover {
+  color: var(--bs-body-color);
+  background: rgba(255, 255, 255, 0.7);
+}
+.tt-segment .btn-check:checked + .btn {
+  color: var(--tt-on-primary);
+  background: var(--bs-primary);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+}
+.tt-segment .btn-check:focus-visible + .btn {
+  box-shadow: 0 0 0 0.25rem rgba(var(--bs-primary-rgb), 0.4);
+}
+.tt-count {
+  min-width: 1.6rem;
+  padding: 0.05rem 0.45rem;
+  border-radius: 50rem;
+  font-size: 0.75rem;
+  background: rgba(0, 0, 0, 0.07);
+}
+.tt-count:empty {
+  display: none;
+}
+.tt-segment .btn-check:checked + .btn .tt-count {
+  background: rgba(255, 255, 255, 0.5);
+}
+
+/* ----- Table card: heading + download buttons ------------------------------------- */
+.tt-table-card {
+  overflow: hidden;
+}
+.tt-table-head {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+}
+.tt-table-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin: 0;
+}
+.tt-export {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: 0.5rem;
-  margin-bottom: 0.5rem;
+}
+.tt-export .btn,
+.tt-panel .btn-light {
+  border: 1px solid var(--bs-border-color);
+  font-weight: 500;
 }
 
 /* ----- Tables -------------------------------------------------------------------- */
-.tt-table th {
-  white-space: nowrap;
-  font-size: 0.85rem;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  color: var(--bs-secondary-color);
+.tt-table {
+  --bs-table-bg: #fff;
+  margin-top: 0;      /* Quarto adds a gap and lines above/below tables; */
+  border-top: 0;      /* not needed inside our cards */
+  border-bottom: 0;
 }
-.tt-table .tt-date {
+.tt-table thead th {
   white-space: nowrap;
+  font-size: 0.72rem;
   font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--bs-secondary-color);
+  background: #f7f9f8;
+  padding-top: 0.7rem;
+  padding-bottom: 0.7rem;
+}
+.tt-table > :not(caption) > * > * {
+  padding: 0.8rem 0.9rem;
+  border-color: #edf1ee;
+}
+.tt-table > :not(caption) > * > :first-child {
+  padding-left: 1.25rem;
+}
+.tt-table > :not(caption) > * > :last-child {
+  padding-right: 1.25rem;
+}
+.tt-table tbody tr:last-child > * {
+  border-bottom: 0;
 }
 .tt-table .tt-placeholder td {
   text-align: center;
   color: var(--bs-secondary-color);
-  padding: 2rem 1rem;
+  padding: 3rem 1rem;
 }
-.tt-row-next > td {
-  background: rgba(var(--bs-primary-rgb), 0.08) !important;
+
+/* The date: a small calendar box plus the weekday and year */
+.tt-day {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  white-space: nowrap;
 }
-.tt-row-cancelled > td:not(:last-child) {
+.tt-cal {
+  flex: none;
+  width: 3rem;
+  overflow: hidden;
+  text-align: center;
+  border-radius: 0.6rem;
+  background: #fff;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+.tt-cal-month {
+  display: block;
+  padding: 0.1rem 0;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--tt-on-primary);
+  background: var(--bs-primary);
+}
+.tt-cal-day {
+  display: block;
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.65;
+}
+.tt-cal.is-past .tt-cal-month {   /* dates already gone: grey box */
+  color: #46524b;
+  background: #d5ddd8;
+}
+.tt-day-name {
+  font-weight: 600;
+}
+.tt-day-sub {
+  font-size: 0.8rem;
+  color: var(--bs-secondary-color);
+}
+.tt-next-badge {
+  margin-left: 0.45rem;
+  font-size: 0.65rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  vertical-align: 0.1em;
+}
+
+/* Status badges (colours are set in js/utils.js) */
+.tt-badge {
+  font-weight: 600;
+  font-size: 0.75rem;
+  padding: 0.4em 0.75em;
+}
+
+/* The next Sunday gets a light green background */
+.tt-table .tt-row-next > td {
+  --bs-table-bg: rgba(var(--bs-primary-rgb), 0.09);
+}
+.tt-row-cancelled > td[data-label="Speaker"],
+.tt-row-cancelled > td[data-label="Theme"],
+.tt-row-cancelled > td[data-label="Scripture"],
+.tt-row-cancelled > td[data-label="Moderator"] {
   text-decoration: line-through;
   color: var(--bs-secondary-color);
 }
@@ -163,6 +350,8 @@
   white-space: nowrap;
   text-align: right;
 }
+
+/* Admin: the status drop-down in the list, with a coloured edge */
 .tt-status-select {
   min-width: 8.5rem;
   border-left-width: 0.35rem;
@@ -171,6 +360,31 @@
 .tt-status-confirmed { border-left-color: var(--bs-primary); }
 .tt-status-done      { border-left-color: var(--bs-secondary); }
 .tt-status-cancelled { border-left-color: var(--bs-danger); }
+
+/* Admin tabs: white pill bar; stays on one line and scrolls sideways on narrow phones. */
+.tt-tabs {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  max-width: 100%;
+  overflow-x: auto;
+  gap: 0.25rem;
+  padding: 0.3rem;
+  border-radius: 50rem;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(16, 40, 24, 0.04), 0 6px 20px -8px rgba(16, 40, 24, 0.12);
+}
+.tt-tabs .nav-link {
+  white-space: nowrap;
+  border-radius: 50rem;
+  font-weight: 600;
+  color: #4a5750;
+}
+/* Quarto draws a border around tab contents; not wanted here. */
+.tt-page .tab-content {
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+}
 
 /* History tab */
 .tt-changes {
@@ -190,7 +404,7 @@
   word-break: break-all;
 }
 
-/* ----- Messages fixed at the bottom of the screen (admin page) -------------------- */
+/* ----- Messages fixed at the bottom of the screen ---------------------------------- */
 .tt-toast-area {
   position: fixed;
   left: 50%;
@@ -204,11 +418,78 @@
   margin: 0;
 }
 
+/* Pop-up forms */
+.modal-content {
+  border: 0;
+  border-radius: var(--bs-border-radius-lg);
+}
+
 /* =============================================================================
    PHONES: every table row becomes a card. Each cell shows its column name
    (taken from the data-label="..." attribute) in front of the value.
    ============================================================================= */
 @media (max-width: 767.98px) {
+  .tt-hero {
+    padding: 1.5rem 1.35rem;
+  }
+  .tt-hero-icon {
+    font-size: 5rem;
+    right: 0.75rem;
+    top: 1.25rem;
+    transform: rotate(-10deg);
+  }
+
+  /* Filters stack nicely */
+  .tt-segment {
+    width: 100%;
+  }
+  .tt-segment .btn {
+    flex: 1 1 0;
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+  }
+  .tt-filters .tt-month,
+  .tt-filters .tt-add {
+    flex: 1 1 100%;
+  }
+  .tt-filters .tt-search {
+    flex: 1 1 12rem; /* the refresh button (admin) fits next to it */
+  }
+
+  /* Admin tabs fill the width */
+  .tt-tabs {
+    display: flex;
+  }
+  .tt-tabs .nav-item {
+    flex: 1 1 auto;
+  }
+  .tt-tabs .nav-link {
+    width: 100%;
+    padding: 0.45rem 0.4rem;
+    font-size: 0.875rem;
+  }
+
+  /* The list card disappears; each row is its own card instead */
+  .tt-table-card {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    overflow: visible;
+  }
+  .tt-table-card > .tt-table-head {
+    background: transparent;
+    border: 0;
+    padding: 0.25rem 0.1rem 0.75rem;
+  }
+  .tt-export,
+  .tt-export .btn-group {
+    width: 100%;
+  }
+  .tt-export .btn {
+    flex: 1 1 0;
+    background: #fff;
+  }
+
   .tt-table thead {
     display: none;
   }
@@ -220,20 +501,22 @@
     width: 100%;
   }
   .tt-table tr {
-    border: 1px solid var(--bs-border-color);
-    border-radius: var(--bs-border-radius-lg);
+    position: relative;
     margin-bottom: 0.75rem;
-    padding: 0.6rem 0.85rem;
-    background: var(--bs-body-bg);
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+    padding: 0.85rem 1rem;
+    border-radius: var(--bs-border-radius-lg);
+    background: #fff;
+    border: 1px solid rgba(0, 0, 0, 0.06);
+    box-shadow: 0 1px 2px rgba(16, 40, 24, 0.04), 0 6px 20px -10px rgba(16, 40, 24, 0.15);
   }
   .tt-table tr.tt-row-next {
     border: 2px solid var(--bs-primary);
   }
   .tt-table > :not(caption) > * > * {
     border-bottom-width: 0; /* remove Bootstrap's row lines inside a card */
-    padding: 0.15rem 0;
+    padding: 0.2rem 0 !important;
     box-shadow: none;
+    background: transparent;
   }
   .tt-table td[data-label] {
     display: flex;
@@ -241,19 +524,30 @@
   }
   .tt-table td[data-label]::before {
     content: attr(data-label);
-    flex: 0 0 6.5rem;
+    flex: 0 0 6.25rem;
     font-weight: 600;
-    font-size: 0.85rem;
+    font-size: 0.8rem;
+    padding-top: 0.1rem;
     color: var(--bs-secondary-color);
   }
   /* The date is the card's title, so no label in front of it. */
   .tt-table td.tt-date {
     display: block;
-    font-size: 1.05rem;
-    margin-bottom: 0.2rem;
+    padding-bottom: 0.6rem !important;
+    margin-bottom: 0.4rem;
+    border-bottom: 1px solid #edf1ee !important;
   }
-  .tt-table td.tt-date::before {
+  .tt-table td.tt-date::before,
+  .tt-table td.tt-status-cell::before {
     content: none;
+  }
+  /* Home page: the status badge sits in the top-right corner of the card. */
+  .tt-table td.tt-status-cell {
+    position: absolute;
+    top: 1.1rem;
+    right: 1rem;
+    width: auto;
+    padding: 0 !important;
   }
   /* Hide empty lines to keep the cards short. */
   .tt-table td.is-empty {
@@ -261,18 +555,13 @@
   }
   .tt-table .tt-actions {
     text-align: left;
-    padding-top: 0.5rem;
+    padding-top: 0.6rem !important;
   }
   .tt-table .tt-placeholder td {
     border: 0;
-  }
-  .tt-row-next > td {
-    background: transparent !important;
+    padding: 2rem 1rem !important;
   }
   .tt-status-select {
     width: auto;
-  }
-  .tt-controls .tt-month {
-    flex: 1 1 10rem;
   }
 }

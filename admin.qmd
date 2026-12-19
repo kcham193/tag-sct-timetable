@@ -16,7 +16,13 @@ pagetitle: "Admin"
 
   <div id="auth-bar" class="auth-bar"></div>
 
-  <h1 class="h3 mb-3"><i class="bi bi-pencil-square"></i> Timetable admin</h1>
+  <!-- Note: Quarto moves an <h1> to the top of the page when it is the FIRST thing
+       in its box, so keep the small church-name line above the heading. -->
+  <div class="tt-page-head">
+    <p class="tt-eyebrow" data-config="churchName"></p>
+    <h1 class="h3 mb-1">Timetable admin</h1>
+    <p class="text-body-secondary mb-0">Plan the Sundays: speakers, themes, scripture and status.</p>
+  </div>
 
   <noscript>
     <div class="alert alert-warning">Please turn on JavaScript to use the admin page.</div>
@@ -32,8 +38,9 @@ pagetitle: "Admin"
 
   <!-- ===================================================== LOGIN -->
   <section id="view-login" hidden>
-    <div class="card tt-narrow">
-      <div class="card-body">
+    <div class="card tt-panel tt-narrow">
+      <div class="card-body p-4">
+        <div class="tt-icon-circle mb-3"><i class="bi bi-shield-lock"></i></div>
         <h2 class="h5 card-title">Leaders' login</h2>
         <div id="login-message"></div>
         <form id="login-form" novalidate>
@@ -71,7 +78,7 @@ pagetitle: "Admin"
 
   <!-- ===================================================== EDITOR TOOLS -->
   <section id="view-editor" hidden>
-    <ul class="nav nav-tabs" role="tablist">
+    <ul class="nav nav-pills tt-tabs" role="tablist">
       <li class="nav-item" role="presentation">
         <button class="nav-link active" id="tab-btn-timetable" data-bs-toggle="tab" data-bs-target="#tab-timetable"
                 type="button" role="tab" aria-controls="tab-timetable" aria-selected="true">
@@ -80,7 +87,7 @@ pagetitle: "Admin"
       <li class="nav-item" role="presentation">
         <button class="nav-link" id="tab-btn-generate" data-bs-toggle="tab" data-bs-target="#tab-generate"
                 type="button" role="tab" aria-controls="tab-generate" aria-selected="false">
-          <i class="bi bi-calendar-plus"></i> Generate Sundays</button>
+          <i class="bi bi-calendar-plus"></i> Generate<span class="d-none d-sm-inline"> Sundays</span></button>
       </li>
       <li class="nav-item" role="presentation">
         <button class="nav-link" id="tab-btn-history" data-bs-toggle="tab" data-bs-target="#tab-history"
@@ -93,47 +100,58 @@ pagetitle: "Admin"
 
       <!-- ---------- TAB 1: TIMETABLE ---------- -->
       <div class="tab-pane fade show active" id="tab-timetable" role="tabpanel" aria-labelledby="tab-btn-timetable">
-        <div class="tt-controls">
-          <button type="button" class="btn btn-primary" id="add-session"><i class="bi bi-plus-lg"></i> Add session</button>
-          <div class="btn-group tt-when" role="group" aria-label="Which sessions to show">
-            <input type="radio" class="btn-check" name="admin-when" id="admin-when-upcoming" value="upcoming" checked>
-            <label class="btn btn-outline-primary" for="admin-when-upcoming">Upcoming</label>
-            <input type="radio" class="btn-check" name="admin-when" id="admin-when-past" value="past">
-            <label class="btn btn-outline-primary" for="admin-when-past">Past</label>
-            <input type="radio" class="btn-check" name="admin-when" id="admin-when-all" value="all">
-            <label class="btn btn-outline-primary" for="admin-when-all">All</label>
+        <div class="card tt-panel">
+          <div class="card-body tt-filters">
+            <button type="button" class="btn btn-primary tt-add" id="add-session"><i class="bi bi-plus-lg"></i> Add session</button>
+            <div class="tt-segment" role="group" aria-label="Which Sundays to show">
+              <input type="radio" class="btn-check" name="admin-when" id="admin-when-all" value="all" checked>
+              <label class="btn" for="admin-when-all">All</label>
+              <input type="radio" class="btn-check" name="admin-when" id="admin-when-future" value="future">
+              <label class="btn" for="admin-when-future">Future</label>
+              <input type="radio" class="btn-check" name="admin-when" id="admin-when-past" value="past">
+              <label class="btn" for="admin-when-past">Past</label>
+            </div>
+            <div class="input-group tt-search">
+              <span class="input-group-text"><i class="bi bi-search" aria-hidden="true"></i></span>
+              <input id="admin-search" type="search" class="form-control" placeholder="Search…" aria-label="Search">
+            </div>
+            <button type="button" class="btn btn-light border" id="refresh" title="Reload from the database">
+              <i class="bi bi-arrow-clockwise"></i><span class="visually-hidden">Refresh</span></button>
           </div>
-          <input id="admin-search" type="search" class="form-control tt-search" placeholder="Search…" aria-label="Search">
-          <button type="button" class="btn btn-outline-secondary" id="refresh" title="Reload from the database">
-            <i class="bi bi-arrow-clockwise"></i><span class="visually-hidden">Refresh</span></button>
         </div>
-        <p class="small text-body-secondary mb-2">
-          <span id="admin-count"></span> · Change the status straight from the list, or tap a session to edit everything.
-        </p>
-        <div class="table-responsive">
-          <table class="table table-hover align-middle tt-table tt-admin-table">
-            <thead>
-              <tr>
-                <th scope="col">Date</th>
-                <th scope="col">Speaker</th>
-                <th scope="col">Theme</th>
-                <th scope="col">Scripture</th>
-                <th scope="col">Moderator</th>
-                <th scope="col">Status</th>
-                <th scope="col"><span class="visually-hidden">Actions</span></th>
-              </tr>
-            </thead>
-            <tbody id="admin-body">
-              <tr class="tt-placeholder"><td colspan="7">Loading…</td></tr>
-            </tbody>
-          </table>
-        </div>
+        <section class="card tt-panel tt-table-card" aria-labelledby="admin-title">
+          <div class="card-header tt-table-head">
+            <div>
+              <h2 id="admin-title" class="tt-table-title">All Sundays</h2>
+              <div id="admin-count" class="small text-body-secondary"></div>
+            </div>
+            <span class="small text-body-secondary">Change the status straight from the list, or tap a session to edit everything.</span>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 tt-table tt-admin-table">
+              <thead>
+                <tr>
+                  <th scope="col">Date</th>
+                  <th scope="col">Speaker</th>
+                  <th scope="col">Theme</th>
+                  <th scope="col">Scripture</th>
+                  <th scope="col">Moderator</th>
+                  <th scope="col">Status</th>
+                  <th scope="col"><span class="visually-hidden">Actions</span></th>
+                </tr>
+              </thead>
+              <tbody id="admin-body">
+                <tr class="tt-placeholder"><td colspan="7">Loading…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
       </div>
 
       <!-- ---------- TAB 2: GENERATE SUNDAYS ---------- -->
       <div class="tab-pane fade" id="tab-generate" role="tabpanel" aria-labelledby="tab-btn-generate">
-        <div class="card tt-narrow">
-          <div class="card-body">
+        <div class="card tt-panel tt-narrow">
+          <div class="card-body p-4">
             <h2 class="h5 card-title">Add the missing Sundays</h2>
             <p class="small text-body-secondary">
               Choose a date range. Every Sunday in that range that is not in the timetable yet will be
@@ -161,7 +179,7 @@ pagetitle: "Admin"
 
       <!-- ---------- TAB 3: HISTORY ---------- -->
       <div class="tab-pane fade" id="tab-history" role="tabpanel" aria-labelledby="tab-btn-history">
-        <div class="card mb-3">
+        <div class="card tt-panel">
           <div class="card-body">
             <h2 class="h6 card-title"><i class="bi bi-skip-backward"></i> Export the timetable as it was at an earlier time</h2>
             <form id="asof-form" class="d-flex flex-wrap align-items-end gap-2" novalidate>
@@ -170,35 +188,37 @@ pagetitle: "Admin"
                 <input type="datetime-local" id="asof-when" class="form-control" required>
               </div>
               <div class="btn-group" role="group" aria-label="Export format">
-                <button type="button" class="btn btn-outline-secondary" data-asof="pdf"><i class="bi bi-file-earmark-pdf"></i> PDF</button>
-                <button type="button" class="btn btn-outline-secondary" data-asof="xlsx"><i class="bi bi-file-earmark-spreadsheet"></i> Excel</button>
-                <button type="button" class="btn btn-outline-secondary" data-asof="csv"><i class="bi bi-filetype-csv"></i> CSV</button>
+                <button type="button" class="btn btn-light border" data-asof="pdf"><i class="bi bi-file-earmark-pdf text-danger"></i> PDF</button>
+                <button type="button" class="btn btn-light border" data-asof="xlsx"><i class="bi bi-file-earmark-spreadsheet text-success"></i> Excel</button>
+                <button type="button" class="btn btn-light border" data-asof="csv"><i class="bi bi-filetype-csv text-body-secondary"></i> CSV</button>
               </div>
             </form>
           </div>
         </div>
 
-        <div class="d-flex justify-content-between align-items-center mb-2">
-          <h2 class="h6 mb-0">Recent changes</h2>
-          <button type="button" class="btn btn-sm btn-outline-secondary" id="history-refresh">
-            <i class="bi bi-arrow-clockwise"></i> Refresh</button>
-        </div>
-        <div class="table-responsive">
-          <table class="table table-sm align-middle tt-table tt-history-table">
-            <thead>
-              <tr>
-                <th scope="col">When</th>
-                <th scope="col">Who</th>
-                <th scope="col">Session</th>
-                <th scope="col">What changed</th>
-              </tr>
-            </thead>
-            <tbody id="history-body">
-              <tr class="tt-placeholder"><td colspan="4">Loading…</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <button type="button" class="btn btn-outline-secondary btn-sm" id="history-more" hidden>Show older changes</button>
+        <section class="card tt-panel tt-table-card">
+          <div class="card-header tt-table-head">
+            <h2 class="tt-table-title">Recent changes</h2>
+            <button type="button" class="btn btn-sm btn-light border" id="history-refresh">
+              <i class="bi bi-arrow-clockwise"></i> Refresh</button>
+          </div>
+          <div class="table-responsive">
+            <table class="table align-middle mb-0 tt-table tt-history-table">
+              <thead>
+                <tr>
+                  <th scope="col">When</th>
+                  <th scope="col">Who</th>
+                  <th scope="col">Session</th>
+                  <th scope="col">What changed</th>
+                </tr>
+              </thead>
+              <tbody id="history-body">
+                <tr class="tt-placeholder"><td colspan="4">Loading…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+        <button type="button" class="btn btn-light border btn-sm" id="history-more" hidden>Show older changes</button>
       </div>
 
     </div>

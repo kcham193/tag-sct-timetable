@@ -75,7 +75,7 @@ export function initAuthBar(container, { showLoginLink = true } = {}) {
     const editor = await checkIsEditor(user).catch(() => false);
     container.innerHTML = `
       <span class="auth-email text-truncate"><i class="bi bi-person-circle"></i> ${escapeHtml(user.email)}</span>
-      <span class="badge ${editor ? "text-bg-success" : "text-bg-secondary"}">${editor ? "Editor" : "View only"}</span>
+      <span class="badge rounded-pill ${editor ? "bg-primary-subtle text-primary-emphasis" : "bg-secondary-subtle text-secondary-emphasis"}">${editor ? "Editor" : "View only"}</span>
       <button type="button" class="btn btn-sm btn-outline-secondary auth-logout">Log out</button>`;
     container.querySelector(".auth-logout").addEventListener("click", async () => {
       try {

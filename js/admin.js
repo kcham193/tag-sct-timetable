@@ -11,8 +11,9 @@ import {
 import { exportTimetable } from "./export.js";
 import {
   STATUSES, pad2, toISODate, todayISO, addDays, sundayOnOrAfter, sundaysBetween, isSunday,
-  formatDate, formatTime, formatTimeRange, formatDateTime, fileStamp, shortTime, hasDefaultTimes,
-  filterSessions, escapeHtml, showMessage, clearMessage, setBusy, friendlyError,
+  formatDate, formatTime, formatDateTime, fileStamp, shortTime, dateBlock,
+  filterSessions, describeFilters, escapeHtml, showMessage, clearMessage, setBusy, friendlyError,
+  fillConfigText,
 } from "./utils.js";
 
 const $ = (id) => document.getElementById(id);
@@ -37,12 +38,14 @@ function showView(name) {
 
 // ----- Page state ------------------------------------------------------------
 let allSessions = [];
-const filters = { when: "upcoming", month: "", search: "" };
+const filters = { when: "all", month: "", search: "" }; // when: "all" | "future" | "past"
 let editorToolsWired = false;
 let editingId = null;   // id of the session open in the edit form (null = adding a new one)
 let deletingId = null;  // id of the session waiting for delete confirmation
 
 // ----- Start -----------------------------------------------------------------
+fillConfigText(); // church name from config.js
+
 if (!isConfigured) {
   showView("login");
   showMessage($("login-message"), "warning", NOT_CONFIGURED_MESSAGE);
@@ -139,8 +142,10 @@ function statusDropdown(s) {
 
 function renderTable() {
   const body = $("admin-body");
-  const rows = filterSessions(allSessions, filters, { searchNotes: true });
-  $("admin-count").textContent = `${rows.length} of ${allSessions.length} sessions shown`;
+  const today = todayISO();
+  const rows = filterSessions(allSessions, filters, { today, searchNotes: true });
+  $("admin-title").textContent = describeFilters(filters);
+  $("admin-count").textContent = `Showing ${rows.length} of ${allSessions.length}`;
 
   if (!rows.length) {
     body.innerHTML = `<tr class="tt-placeholder"><td colspan="7">
@@ -150,11 +155,10 @@ function renderTable() {
 
   body.innerHTML = rows.map((s) => `
     <tr data-id="${s.id}" class="tt-clickable ${s.status === "Cancelled" ? "tt-row-cancelled" : ""}">
-      <td data-label="Date" class="tt-date">
-        ${formatDate(s.session_date)}
-        ${s.notes ? `<i class="bi bi-sticky text-body-secondary ms-1" title="Has notes"></i>` : ""}
-        ${hasDefaultTimes(s) ? "" : `<div class="small text-body-secondary">${formatTimeRange(s.start_time, s.end_time)}</div>`}
-      </td>
+      <td data-label="Date" class="tt-date">${dateBlock(s, {
+        past: s.session_date < today,
+        extra: s.notes ? `<i class="bi bi-sticky text-body-secondary ms-2" title="Has notes"></i>` : "",
+      })}</td>
       ${cell("Speaker", s.speaker, "Not set")}
       ${cell("Theme", s.theme, "Not set")}
       ${cell("Scripture", s.scripture)}
@@ -402,10 +406,10 @@ function describeChange(h) {
   if (h.action === "INSERT") {
     const row = h.new_row || {};
     const details = ["speaker", "theme"].filter((f) => row[f]).map((f) => `${FIELD_LABELS[f]}: ${row[f]}`);
-    return `<span class="badge text-bg-success">Added</span>` +
+    return `<span class="badge rounded-pill bg-success-subtle text-success-emphasis">Added</span>` +
       (details.length ? ` <span class="small">${escapeHtml(details.join(" · "))}</span>` : "");
   }
-  if (h.action === "DELETE") return `<span class="badge text-bg-danger">Deleted</span>`;
+  if (h.action === "DELETE") return `<span class="badge rounded-pill bg-danger-subtle text-danger-emphasis">Deleted</span>`;
 
   const changed = Object.keys(FIELD_LABELS)
     .filter((f) => blankToNull(h.old_row?.[f]) !== blankToNull(h.new_row?.[f]));

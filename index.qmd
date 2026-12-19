@@ -4,9 +4,9 @@ pagetitle: "Timetable"
 
 <!--
   PUBLIC TIMETABLE PAGE
-  The page layout is written in HTML below. Everything that needs data
-  (the cards, the table, the filters, the exports) is filled in by js/index.js.
-  The church name, class name and meeting time come from js/config.js.
+  The page layout is written in HTML below (Bootstrap classes). Everything that
+  needs data (the table, the counts, the filters, the downloads) is filled in
+  by js/index.js. The church name, class name and meeting time come from js/config.js.
 -->
 
 ```{=html}
@@ -14,10 +14,12 @@ pagetitle: "Timetable"
 
   <div id="auth-bar" class="auth-bar"></div>
 
+  <!-- Banner at the top -->
   <header class="tt-hero">
     <p class="tt-church" data-config="churchName"></p>
     <h1 class="tt-class" data-config="className"></h1>
     <p class="tt-time"><i class="bi bi-clock"></i> <span data-config="meetingTime"></span></p>
+    <i class="bi bi-calendar2-week tt-hero-icon" aria-hidden="true"></i>
   </header>
 
   <noscript>
@@ -26,57 +28,71 @@ pagetitle: "Timetable"
 
   <div id="page-message"></div>
 
-  <!-- "This Sunday" and "Next Sunday" cards -->
-  <section id="highlight" class="grid tt-grid mb-4" aria-label="Coming up"></section>
-
-  <!-- Filters -->
-  <section class="tt-controls" aria-label="Filter the timetable">
-    <div class="btn-group tt-when" role="group" aria-label="Which sessions to show">
-      <input type="radio" class="btn-check" name="when" id="when-upcoming" value="upcoming" checked>
-      <label class="btn btn-outline-primary" for="when-upcoming">Upcoming</label>
-      <input type="radio" class="btn-check" name="when" id="when-past" value="past">
-      <label class="btn btn-outline-primary" for="when-past">Past</label>
-      <input type="radio" class="btn-check" name="when" id="when-all" value="all">
-      <label class="btn btn-outline-primary" for="when-all">All</label>
+  <!-- Filters: All / Future / Past, month, search -->
+  <section class="card tt-panel" aria-label="Filter the timetable">
+    <div class="card-body tt-filters">
+      <div class="tt-segment" role="group" aria-label="Which Sundays to show">
+        <input type="radio" class="btn-check" name="when" id="when-all" value="all" checked>
+        <label class="btn" for="when-all">All <span class="tt-count" data-count="all"></span></label>
+        <input type="radio" class="btn-check" name="when" id="when-future" value="future">
+        <label class="btn" for="when-future">Future <span class="tt-count" data-count="future"></span></label>
+        <input type="radio" class="btn-check" name="when" id="when-past" value="past">
+        <label class="btn" for="when-past">Past <span class="tt-count" data-count="past"></span></label>
+      </div>
+      <select id="filter-month" class="form-select tt-month" aria-label="Filter by month">
+        <option value="">All months</option>
+      </select>
+      <div class="input-group tt-search">
+        <span class="input-group-text"><i class="bi bi-search" aria-hidden="true"></i></span>
+        <input id="filter-search" type="search" class="form-control"
+               placeholder="Search speaker, theme, scripture…" aria-label="Search">
+      </div>
     </div>
-    <select id="filter-month" class="form-select tt-month" aria-label="Filter by month">
-      <option value="">All months</option>
-    </select>
-    <input id="filter-search" type="search" class="form-control tt-search"
-           placeholder="Search speaker, theme, scripture…" aria-label="Search">
   </section>
 
-  <!-- Count + export buttons -->
-  <div class="tt-toolbar">
-    <span id="result-count" class="text-body-secondary small"></span>
-    <div class="btn-group" role="group" aria-label="Export the sessions shown">
-      <button type="button" class="btn btn-sm btn-outline-secondary" data-export="pdf">
-        <i class="bi bi-file-earmark-pdf"></i> PDF</button>
-      <button type="button" class="btn btn-sm btn-outline-secondary" data-export="xlsx">
-        <i class="bi bi-file-earmark-spreadsheet"></i> Excel</button>
-      <button type="button" class="btn btn-sm btn-outline-secondary" data-export="csv">
-        <i class="bi bi-filetype-csv"></i> CSV</button>
-    </div>
-  </div>
-
   <!-- The timetable (turns into cards on small screens, see css/styles.css) -->
-  <div class="table-responsive">
-    <table class="table table-hover align-middle tt-table">
-      <thead>
-        <tr>
-          <th scope="col">Date</th>
-          <th scope="col">Speaker</th>
-          <th scope="col">Theme</th>
-          <th scope="col">Scripture</th>
-          <th scope="col">Moderator</th>
-          <th scope="col">Status</th>
-        </tr>
-      </thead>
-      <tbody id="sessions-body">
-        <tr class="tt-placeholder"><td colspan="6">Loading the timetable…</td></tr>
-      </tbody>
-    </table>
-  </div>
+  <section class="card tt-panel tt-table-card" aria-labelledby="result-title">
+    <div class="card-header tt-table-head">
+      <div>
+        <h2 id="result-title" class="tt-table-title">All Sundays</h2>
+        <div id="result-count" class="small text-body-secondary"></div>
+      </div>
+      <!-- The downloads contain exactly the Sundays shown in the list below -->
+      <div class="tt-export">
+        <span class="small text-body-secondary">Download this list:</span>
+        <div class="btn-group" role="group" aria-label="Download the Sundays shown">
+          <button type="button" class="btn btn-sm btn-light" data-export="pdf">
+            <i class="bi bi-file-earmark-pdf text-danger"></i> PDF</button>
+          <button type="button" class="btn btn-sm btn-light" data-export="xlsx">
+            <i class="bi bi-file-earmark-spreadsheet text-success"></i> Excel</button>
+          <button type="button" class="btn btn-sm btn-light" data-export="csv">
+            <i class="bi bi-filetype-csv text-body-secondary"></i> CSV</button>
+        </div>
+      </div>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0 tt-table">
+        <thead>
+          <tr>
+            <th scope="col">Date</th>
+            <th scope="col">Speaker</th>
+            <th scope="col">Theme</th>
+            <th scope="col">Scripture</th>
+            <th scope="col">Moderator</th>
+            <th scope="col">Status</th>
+          </tr>
+        </thead>
+        <tbody id="sessions-body">
+          <tr class="tt-placeholder"><td colspan="6">
+            <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Loading the timetable…
+          </td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Short messages ("Downloaded ...") appear here, at the bottom of the screen -->
+  <div id="toast" class="tt-toast-area" aria-live="polite"></div>
 
 </div>
 

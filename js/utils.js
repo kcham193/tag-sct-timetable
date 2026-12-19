@@ -7,6 +7,7 @@ import { CONFIG } from "./config.js";
 export const STATUSES = ["Pending", "Confirmed", "Done", "Cancelled"];
 
 const DAY_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const DAY_LONG = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const MONTH_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const MONTH_LONG = ["January", "February", "March", "April", "May", "June",
   "July", "August", "September", "October", "November", "December"];
@@ -121,7 +122,8 @@ export function monthLabel(key) {
 
 // ---------------------------------------------------------------------------
 // Filtering the list of sessions (used by both the public and admin pages).
-//   filters = { when: "upcoming" | "past" | "all", month: "" | "2026-11", search: "" }
+//   filters = { when: "all" | "future" | "past", month: "" | "2026-11", search: "" }
+//   "future" includes today, so on a Sunday the class of that day is still shown.
 // ---------------------------------------------------------------------------
 const SEARCH_FIELDS = ["speaker", "theme", "scripture", "moderator", "status"];
 
@@ -130,7 +132,7 @@ export function filterSessions(sessions, filters, { today = todayISO(), searchNo
   const fields = searchNotes ? [...SEARCH_FIELDS, "notes"] : SEARCH_FIELDS;
 
   let rows = sessions.filter((s) => {
-    if (filters.when === "upcoming" && s.session_date < today) return false;
+    if (filters.when === "future" && s.session_date < today) return false;
     if (filters.when === "past" && s.session_date >= today) return false;
     if (filters.month && monthKey(s.session_date) !== filters.month) return false;
     if (words.length) {
@@ -145,9 +147,12 @@ export function filterSessions(sessions, filters, { today = todayISO(), searchNo
   return rows;
 }
 
-/** A short human description of the filters, e.g. "Upcoming sessions · November 2026". */
+/** The names of the three choices: All / Future / Past. */
+export const WHEN_LABELS = { all: "All Sundays", future: "Future Sundays", past: "Past Sundays" };
+
+/** A short human description of the filters, e.g. "Future Sundays · November 2026". */
 export function describeFilters(filters) {
-  const parts = [{ upcoming: "Upcoming sessions", past: "Past sessions", all: "All sessions" }[filters.when] || "Sessions"];
+  const parts = [WHEN_LABELS[filters.when] || "Sundays"];
   if (filters.month) parts.push(monthLabel(filters.month));
   if (filters.search) parts.push(`matching "${filters.search.trim()}"`);
   return parts.join(" · ");
@@ -174,18 +179,51 @@ export function escapeHtml(value) {
     .replaceAll("'", "&#39;");
 }
 
-/** Bootstrap colour for each status badge. */
+/** Bootstrap colours for each status badge (soft background, darker text). */
 export function statusClass(status) {
   return {
-    Pending: "text-bg-warning",
-    Confirmed: "text-bg-primary",
-    Done: "text-bg-secondary",
-    Cancelled: "text-bg-danger",
-  }[status] || "text-bg-secondary";
+    Pending: "bg-warning-subtle text-warning-emphasis",
+    Confirmed: "bg-primary-subtle text-primary-emphasis",
+    Done: "bg-secondary-subtle text-secondary-emphasis",
+    Cancelled: "bg-danger-subtle text-danger-emphasis",
+  }[status] || "bg-secondary-subtle text-secondary-emphasis";
 }
 
+/** A small icon in front of each status (icons from https://icons.getbootstrap.com). */
+const STATUS_ICONS = {
+  Pending: "bi-hourglass-split",
+  Confirmed: "bi-check-circle-fill",
+  Done: "bi-check2-all",
+  Cancelled: "bi-x-circle-fill",
+};
+
 export function statusBadge(status) {
-  return `<span class="badge ${statusClass(status)}">${escapeHtml(status)}</span>`;
+  const icon = STATUS_ICONS[status] || "bi-circle";
+  return `<span class="badge rounded-pill tt-badge ${statusClass(status)}">` +
+    `<i class="bi ${icon}" aria-hidden="true"></i> ${escapeHtml(status)}</span>`;
+}
+
+/**
+ * The date as shown in the tables: a little calendar box ("NOV 29") with the
+ * weekday and year next to it. The time is only shown when it is not the usual one.
+ *   extra: more HTML to show after the weekday (for example a "Next" label)
+ *   past:  true for dates before today (the calendar box turns grey)
+ */
+export function dateBlock(session, { extra = "", past = false } = {}) {
+  const d = parseISODate(session.session_date);
+  const time = hasDefaultTimes(session) ? "" : formatTimeRange(session.start_time, session.end_time);
+  return `
+    <div class="tt-day">
+      <span class="visually-hidden">${formatDate(session.session_date)}${time ? `, ${time}` : ""}</span>
+      <div class="tt-cal ${past ? "is-past" : ""}" aria-hidden="true">
+        <span class="tt-cal-month">${MONTH_SHORT[d.getMonth()]}</span>
+        <span class="tt-cal-day">${d.getDate()}</span>
+      </div>
+      <div class="tt-day-text">
+        <div class="tt-day-name"><span aria-hidden="true">${DAY_LONG[d.getDay()]}</span>${extra}</div>
+        <div class="tt-day-sub" aria-hidden="true">${d.getFullYear()}${time ? ` · ${time}` : ""}</div>
+      </div>
+    </div>`;
 }
 
 /**

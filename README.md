@@ -153,9 +153,10 @@ After every change, open the repository's **Actions** tab: a green tick ✅ next
 
 Open <https://kcham193.github.io/tag-sct-timetable/> (on your phone too) and check:
 
-- [ ] The timetable shows, with the **Today / This Sunday** and **Next Sunday** cards.
-- [ ] Filters work: **Upcoming / Past / All**, the month list, and search.
-- [ ] **PDF**, **Excel** and **CSV** download, with names like `timetable_2026-11-29_0845.pdf`.
+- [ ] The timetable opens on **All** Sundays. The next Sunday has a green **Next** (or **Today**) label.
+- [ ] Filters work: **All / Future / Past** (each button shows how many Sundays it has), the month list, and search.
+- [ ] **PDF**, **Excel** and **CSV** download exactly the Sundays shown, with names like
+      `timetable_future_2026-11-29_0845.pdf` (the middle word is `all`, `future` or `past`).
 - [ ] **Admin** → log in as a leader → you see the editing tools and an **Editor** badge.
 - [ ] Change a status from the dropdown; edit a session; add one; delete one (with confirmation).
 - [ ] Reload the page: you are still logged in.
@@ -176,7 +177,7 @@ Open <https://kcham193.github.io/tag-sct-timetable/> (on your phone too) and che
 | Add next year's Sundays | **Admin** → **Generate Sundays** → choose the range → **Add … missing Sundays** |
 | See who changed what | **Admin** → **History** |
 | Get the timetable as it was last week | **Admin** → **History** → pick the date & time → PDF / Excel / CSV |
-| Share the current timetable | Home page → set filters → **PDF** (or Excel / CSV). Only the rows shown are exported |
+| Share the timetable | Home page → choose **All**, **Future** or **Past** (and a month or search if you like) → **PDF** (or Excel / CSV). Only the Sundays shown are downloaded |
 
 Notes typed in the **Notes** box are only shown to editors (in the edit form and in "as it was" exports).
 
@@ -194,7 +195,9 @@ To remove: `delete from public.editors where email = 'old@example.com';`
 The short title in the menu bar ("TAG SCT Timetable") is `title:` in `_quarto.yml`.
 
 **Change the colours:** edit `$primary` in `css/theme.scss` (any colour code, e.g. `#6a1b9a`).
-The PDF export's heading row and stripes follow the same colour automatically.
+The banner, buttons, date boxes and the PDF export's heading row and stripes follow the same colour automatically.
+The page uses plain Bootstrap 5 (the `default` theme in `_quarto.yml`) with the free "Inter" font from Google Fonts;
+if the font cannot load, the device's own font is used.
 
 **Show the timetable to logged-in users only:** in `supabase/schema.sql`, find the block
 `WHO CAN SEE THE TIMETABLE?`, change `to anon, authenticated` into `to authenticated`, then run the

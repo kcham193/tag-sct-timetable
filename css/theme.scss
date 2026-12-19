@@ -1,26 +1,64 @@
 /*-- scss:defaults --*/
-// The site's main colour: menu bar, buttons, highlighted cards, and the heading
-// row of the PDF export (the PDF reads it from here automatically).
+// The site's main colour: menu bar, buttons, the date boxes in the table, and
+// the heading row of the PDF export (the PDF reads it from here automatically).
 // Any CSS colour works, e.g. #6a1b9a.
 $primary: #5cd65c;
 
 // A darker shade of the main colour, used for TEXT on white backgrounds
-// (links, labels) so it stays easy to read. It follows $primary automatically.
+// (links, labels) and for the page banner. It follows $primary automatically.
 $primary-dark: shade-color($primary, 45%);
 $link-color: $primary-dark;
 
+// The soft grey behind the white cards.
+$tt-page-bg: #f3f6f4;
+
+// Font: "Inter" is loaded in _quarto.yml. If it cannot load, the phone's or
+// computer's own font is used instead.
+$font-family-sans-serif: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+$headings-font-weight: 700;
+$body-color: #1d2a22;
+
+// Rounded corners
 $border-radius: 0.5rem;
-$border-radius-lg: 0.75rem;
+$border-radius-sm: 0.375rem;
+$border-radius-lg: 0.875rem;
+$border-radius-xl: 1.25rem;
+
+// Cards: a very light outline plus a soft shadow (see css/styles.css)
+$card-border-color: rgba(0, 0, 0, 0.06);
+$card-cap-bg: #ffffff;
 
 /*-- scss:rules --*/
-// Make the darker shade available to css/styles.css as var(--tt-primary-dark).
+// Make the colours available to css/styles.css as var(--tt-...).
 :root {
   --tt-primary-dark: #{$primary-dark};
+  --tt-primary-darker: #{shade-color($primary, 65%)};
+  --tt-on-primary: #{color-contrast($primary)};
 }
 
-// Outline buttons (Upcoming / Past / All, Edit): darker text so it is readable
-// on white. When selected, they fill with the main colour.
+body {
+  background-color: $tt-page-bg;
+}
+
+// Main buttons: bold, with text in a colour that is easy to read on the green.
+.btn-primary {
+  --bs-btn-color: #{color-contrast($primary)};
+  --bs-btn-hover-color: #{color-contrast($primary)};
+  --bs-btn-active-color: #{color-contrast($primary)};
+  --bs-btn-disabled-color: #{color-contrast($primary)};
+  font-weight: 600;
+}
+
+// Outline buttons (Edit): darker text so it is readable on white.
+// When pressed, they fill with the main colour.
 .btn-outline-primary {
   --bs-btn-color: #{$primary-dark};
   --bs-btn-border-color: #{$primary};
+  --bs-btn-hover-color: #{color-contrast($primary)};
+  --bs-btn-active-color: #{color-contrast($primary)};
+}
+
+// The selected admin tab: readable text on the green.
+.nav-pills {
+  --bs-nav-pills-link-active-color: #{color-contrast($primary)};
 }

@@ -6,24 +6,28 @@ import { initAuthBar } from "./auth.js";
 import { fetchAllSessions } from "./data.js";
 import { exportTimetable } from "./export.js";
 import {
-  todayISO, addDays, sundayOnOrAfter, formatDate, formatTimeRange, hasDefaultTimes,
-  monthKey, monthLabel, filterSessions, describeFilters, escapeHtml, statusBadge,
-  showMessage, friendlyError, setBusy, fillConfigText,
+  todayISO, monthKey, monthLabel, filterSessions, describeFilters, escapeHtml, statusBadge,
+  dateBlock, showMessage, friendlyError, setBusy, fillConfigText,
 } from "./utils.js";
 
 // ----- Page elements ---------------------------------------------------------
-const messageBox = document.getElementById("page-message");
-const highlight = document.getElementById("highlight");
+const messageBox = document.getElementById("page-message"); // problems loading (top of the page)
+const toast = document.getElementById("toast");             // short messages (bottom of the screen)
 const tbody = document.getElementById("sessions-body");
 const monthSelect = document.getElementById("filter-month");
 const searchInput = document.getElementById("filter-search");
+const resultTitle = document.getElementById("result-title");
 const countLabel = document.getElementById("result-count");
 const exportButtons = document.querySelectorAll("[data-export]");
 
+// Keep the message area at the end of <body> so it always floats above the page.
+document.body.appendChild(toast);
+
 // ----- Page state ------------------------------------------------------------
 let allSessions = [];   // everything from the database
-let shownSessions = []; // what the filters currently show (this is what gets exported)
-const filters = { when: "upcoming", month: "", search: "" };
+let shownSessions = []; // what the filters currently show (this is exactly what gets downloaded)
+// when: "all" | "future" | "past". The list starts with ALL Sundays.
+const filters = { when: "all", month: "", search: "" };
 
 // ----- Start -----------------------------------------------------------------
 fillConfigText();
@@ -42,7 +46,6 @@ async function load() {
   try {
     allSessions = await fetchAllSessions();
     fillMonthOptions();
-    renderHighlight();
     render();
   } catch (error) {
     console.error(error);
@@ -55,42 +58,6 @@ async function load() {
       load();
     });
   }
-}
-
-// ----- "This Sunday / Next Sunday" cards ------------------------------------
-function cardLabel(session, index, today) {
-  const comingSunday = sundayOnOrAfter(today);
-  if (session.session_date === today) return "Today";
-  if (session.session_date === comingSunday) return "This Sunday";
-  if (session.session_date === addDays(comingSunday, 7)) return "Next Sunday";
-  return index === 0 ? "Next session" : "After that";
-}
-
-function renderHighlight() {
-  const today = todayISO();
-  const next = allSessions.filter((s) => s.session_date >= today).slice(0, 2);
-  if (!next.length) {
-    highlight.innerHTML = `<div class="g-col-12"><div class="card tt-next"><div class="card-body text-body-secondary">
-      No upcoming sessions in the timetable yet.</div></div></div>`;
-    return;
-  }
-  highlight.innerHTML = next.map((s, i) => `
-    <div class="g-col-12 g-col-md-6">
-      <article class="card h-100 tt-next ${i === 0 ? "tt-next-first" : ""}">
-        <div class="card-body">
-          <div class="d-flex justify-content-between align-items-start gap-2">
-            <span class="tt-next-label">${cardLabel(s, i, today)}</span>
-            ${statusBadge(s.status)}
-          </div>
-          <div class="tt-next-date">${formatDate(s.session_date)} · ${formatTimeRange(s.start_time, s.end_time)}</div>
-          <div class="tt-next-speaker"><i class="bi bi-mic"></i>
-            ${s.speaker ? escapeHtml(s.speaker) : `<span class="text-body-secondary">Speaker to be announced</span>`}</div>
-          <div class="tt-next-theme">${s.theme ? escapeHtml(s.theme) : `<span class="text-body-secondary">Theme to be announced</span>`}</div>
-          ${s.scripture ? `<div class="small"><i class="bi bi-book"></i> ${escapeHtml(s.scripture)}</div>` : ""}
-          ${s.moderator ? `<div class="small"><i class="bi bi-person"></i> Moderator: ${escapeHtml(s.moderator)}</div>` : ""}
-        </div>
-      </article>
-    </div>`).join("");
 }
 
 // ----- Filters -----------------------------------------------------------------
@@ -122,6 +89,14 @@ function wireUpFilters() {
   exportButtons.forEach((button) => button.addEventListener("click", () => doExport(button)));
 }
 
+/** The small numbers on the All / Future / Past buttons (they follow the month and search too). */
+function updateCounts(today) {
+  for (const when of ["all", "future", "past"]) {
+    const n = filterSessions(allSessions, { ...filters, when }, { today }).length;
+    document.querySelector(`[data-count="${when}"]`).textContent = n;
+  }
+}
+
 // ----- The table -------------------------------------------------------------
 function cell(label, value, emptyText = "") {
   const content = value ? escapeHtml(value) : (emptyText ? `<span class="text-body-secondary">${emptyText}</span>` : "");
@@ -134,42 +109,54 @@ function render() {
   const nextDate = allSessions.find((s) => s.session_date >= today)?.session_date;
   shownSessions = filterSessions(allSessions, filters, { today });
 
-  countLabel.textContent = `${describeFilters(filters)}: ${shownSessions.length} of ${allSessions.length}`;
+  updateCounts(today);
+  resultTitle.textContent = describeFilters(filters);
+  countLabel.textContent = `Showing ${shownSessions.length} of ${allSessions.length}`;
+  exportButtons.forEach((b) => (b.disabled = shownSessions.length === 0));
 
   if (!shownSessions.length) {
-    tbody.innerHTML = `<tr class="tt-placeholder"><td colspan="6">No sessions match these filters.</td></tr>`;
+    tbody.innerHTML = `<tr class="tt-placeholder"><td colspan="6">
+      <i class="bi bi-calendar-x d-block fs-3 mb-1" aria-hidden="true"></i>No Sundays match these filters.</td></tr>`;
     return;
   }
 
-  tbody.innerHTML = shownSessions.map((s) => `
-    <tr class="${s.session_date === nextDate ? "tt-row-next" : ""} ${s.status === "Cancelled" ? "tt-row-cancelled" : ""}">
-      <td data-label="Date" class="tt-date">
-        ${formatDate(s.session_date)}
-        ${hasDefaultTimes(s) ? "" : `<div class="small text-body-secondary">${formatTimeRange(s.start_time, s.end_time)}</div>`}
-      </td>
+  tbody.innerHTML = shownSessions.map((s) => {
+    const isNext = s.session_date === nextDate;
+    const label = s.session_date === today ? "Today" : "Next";
+    return `
+    <tr class="${isNext ? "tt-row-next" : ""} ${s.status === "Cancelled" ? "tt-row-cancelled" : ""}">
+      <td data-label="Date" class="tt-date">${dateBlock(s, {
+        past: s.session_date < today,
+        extra: isNext ? `<span class="badge rounded-pill text-bg-primary tt-next-badge">${label}</span>` : "",
+      })}</td>
       ${cell("Speaker", s.speaker, "To be announced")}
       ${cell("Theme", s.theme)}
       ${cell("Scripture", s.scripture)}
       ${cell("Moderator", s.moderator)}
-      <td data-label="Status">${statusBadge(s.status)}</td>
-    </tr>`).join("");
+      <td data-label="Status" class="tt-status-cell">${statusBadge(s.status)}</td>
+    </tr>`;
+  }).join("");
 }
 
-// ----- Export ----------------------------------------------------------------
+// ----- Download (PDF / Excel / CSV) --------------------------------------------
+// Only the Sundays shown in the list are downloaded, in the same order.
+// The file name says which choice was used, e.g. timetable_past_2026-12-19_0845.pdf
 async function doExport(button) {
   if (!shownSessions.length) {
-    showMessage(messageBox, "warning", "There is nothing to export. Change the filters so that some sessions are shown.", 6000);
+    showMessage(toast, "warning", "There is nothing to download. Change the filters so that some Sundays are shown.", 6000);
     return;
   }
   setBusy(button, true, "Preparing…");
   try {
     const filename = await exportTimetable(button.dataset.export, shownSessions, {
       subtitle: describeFilters(filters),
+      filePrefix: `timetable_${filters.when}`,
     });
-    showMessage(messageBox, "success", `Downloaded ${filename}`);
+    const n = shownSessions.length;
+    showMessage(toast, "success", `Downloaded ${filename} (${n} Sunday${n === 1 ? "" : "s"}).`);
   } catch (error) {
     console.error(error);
-    showMessage(messageBox, "danger", `Export failed. ${friendlyError(error)}`);
+    showMessage(toast, "danger", `Download failed. ${friendlyError(error)}`);
   } finally {
     setBusy(button, false);
   }
